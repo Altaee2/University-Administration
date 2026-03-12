@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نظام إدارة الدوام الذكي | علي الطائي</title>
+  <style>
+    :root {
+      --main-color: #5b50a3;
+      --main-dark: #3a3266;
+      --accent-color: #ff9800;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-color: #2d3436;
+      --border-color: #dfe6e9;
+      --shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+      --success: #2ecc71;
+      --danger: #e74c3c;
+    }
+
+    body.dark-mode {
+      --bg-color: #121212;
+      --card-bg: #1e1e1e;
+      --text-color: #e0e0e0;
+      --border-color: #333;
+      --main-color: #8e84d1;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      transition: all 0.3s ease;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--main-dark), var(--main-color));
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: 0 0 30px 30px;
+      box-shadow: var(--shadow);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: -30px auto 40px;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+      margin-bottom: 25px;
+      border: 1px solid var(--border-color);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 20px;
+      border-radius: 15px;
+      background: rgba(91, 80, 163, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-box h4 { margin: 0; font-size: 0.9em; color: var(--main-color); }
+    .stat-box p { margin: 10px 0 0; font-size: 1.8em; font-weight: bold; }
+
+    /* تحسين الجدول */
+    .table-responsive { overflow-x: auto; border-radius: 15px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { background: var(--main-color); color: white; padding: 15px; text-align: center; }
+    td { padding: 12px; border-bottom: 1px solid var(--border-color); text-align: center; }
+    tr:hover { background: rgba(91, 80, 163, 0.03); }
+
+    /* أدوات الدفع */
+    .payment-tool {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      align-items: end;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--card-bg);
+      color: var(--text-color);
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    .btn-main { background: var(--main-color); color: white; }
+    .btn-main:hover { transform: translateY(-2px); opacity: 0.9; }
+
+    .btn-toggle {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 1000;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: bold;
+    }
+    .bg-success { background: rgba(46, 204, 113, 0.2); color: #27ae60; }
+    .bg-warning { background: rgba(241, 196, 15, 0.2); color: #f39c12; }
+    .bg-danger { background: rgba(231, 76, 60, 0.2); color: #c0392b; }
+
+    .locked { opacity: 0.6; pointer-events: none; }
+    
+    footer {
+      text-align: center;
+      padding: 40px;
+      background: var(--main-dark);
+      color: #999;
+    }
+
+    /* Print Style */
+    @media print {
+      .btn-toggle, .payment-tool, .btn-main { display: none !important; }
+      body { background: white; color: black; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="dark-btn" class="btn-toggle btn-main">🌙</button>
+
+  <header>
+    <h1>🎓 لوحة التحكم الذكية</h1>
+    <p id="live-time">جاري التحميل...</p>
+  </header>
+
+  <main>
+    <!-- قسم الإحصائيات -->
+    <div class="card dashboard-grid">
+      <div class="stat-box">
+        <h4>حضور الشهر الحالي</h4>
+        <p id="monthly-count">0</p>
+      </div>
+      <div class="stat-box">
+        <h4>المبلغ المستحق تقديرياً</h4>
+        <p id="estimated-cost">0 د.ع</p>
+      </div>
+      <div class="stat-box">
+        <h4>إجمالي حضور السنة</h4>
+        <p id="yearly-count">0</p>
+      </div>
+    </div>
+
+    <!-- قسم الحضور -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">🗓️ سجل الدوام اليومي</h2>
+        <button class="btn-main" onclick="window.print()">🖨️ طباعة التقرير</button>
+      </div>
+      <div class="table-responsive">
+        <table id="attendance-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>اليوم</th>
+              <th>الذهاب</th>
+              <th>الرجوع</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- جاري التوليد بواسطة JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- قسم الدفع -->
+    <div class="card">
+      <h2>💸 إدارة المدفوعات والخط</h2>
+      <div class="payment-tool">
+        <div>
+          <label>سعر النفر (لليوم الواحد):</label>
+          <input type="number" id="price-per-day" value="5000" onchange="updateEstimatedCost()">
+        </div>
+        <div>
+          <label>الشهر:</label>
+          <select id="pay-month">
+             <option>كانون الثاني</option><option>شباط</option><option>آذار</option>
+             <option>نيسان</option><option>أيار</option><option>حزيران</option>
+             <option>تموز</option><option>آب</option><option>أيلول</option>
+             <option>تشرين الأول</option><option>تشرين الثاني</option><option>كانون الأول</option>
+          </select>
+        </div>
+        <div>
+          <label>المبلغ المدفوع فعلياً:</label>
+          <input type="number" id="pay-amount" placeholder="مثلاً 100,000">
+        </div>
+        <button id="btn-add-pay" class="btn-main">➕ تسجيل دفعة</button>
+      </div>
+
+      <div class="table-responsive" style="margin-top: 25px;">
+        <table id="pay-history">
+          <thead>
+            <tr>
+              <th>الشهر</th>
+              <th>التاريخ</th>
+              <th>المبلغ</th>
+              <th>الوضعية</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div style="margin-bottom: 20px;">
+        <button class="btn-main" style="background: #24292e;" onclick="window.open('https://t.me/altaee_z')">Telegram</button>
+        <button class="btn-main" style="background: #007bff;" onclick="window.open('http://ali-altaee.free.nf')">Website</button>
+    </div>
+    <p>© جميع الحقوق محفوظة للمطور علي الطائي</p>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFt-2b4p-ZNipxdREf3QsNIpovDbhwnHw",
+      authDomain: "ali22-603de.firebaseapp.com",
+      projectId: "ali22-603de",
+      storageBucket: "ali22-603de.firebasestorage.app",
+      messagingSenderId: "890888190886",
+      appId: "1:890888190886:web:1cb51381769a0a20752d67"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const START_DATE = new Date('2025-11-16'); // بداية الموسم الدراسي
+    const WORK_DAYS = [0, 1, 2, 3]; // أحد إلى أربعاء
+    const DAY_NAMES = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    let attendanceData = {};
+
+    // تحديث الوقت المباشر
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('live-time').textContent = now.toLocaleString('ar-EG');
+    }, 1000);
+
+    // توليد الجدول
+    function initTable() {
+      const tbody = document.querySelector('#attendance-table tbody');
+      let current = new Date(START_DATE);
+      const end = new Date();
+      end.setMonth(end.getMonth() + 4); // اعرض شهرين قدام
+
+      let html = '';
+      while (current <= end) {
+        if (WORK_DAYS.includes(current.getDay())) {
+          const key = current.toISOString().split('T')[0];
+          const isPast = new Date() > new Date(current.getTime() + 86400000);
+          
+          html += `
+            <tr id="row-${key}" class="${isPast ? 'past-day' : ''}">
+              <td>${key}</td>
+              <td>${DAY_NAMES[current.getDay()]}</td>
+              <td><input type="checkbox" onchange="updateAttendance('${key}', 'in', this.checked)" data-key="${key}" data-type="in"></td>
+              <td><input type="checkbox" onchange="updateAttendance('${key}', 'out', this.checked)" data-key="${key}" data-type="out"></td>
+              <td><span class="status-badge" id="status-${key}">غياب</span></td>
+            </tr>
+          `;
+        }
+        current.setDate(current.getDate() + 1);
+      }
+      tbody.innerHTML = html;
+    }
+
+    // تحديث البيانات للـ Firebase
+    window.updateAttendance = (date, type, val) => {
+      const entry = attendanceData[date] || { in: false, out: false };
+      entry[type] = val;
+      set(ref(db, `attendance/${date}`), entry);
+    };
+
+    // الاستماع للبيانات
+    onValue(ref(db, 'attendance'), (snap) => {
+      attendanceData = snap.val() || {};
+      let mCount = 0, yCount = 0;
+      const now = new Date();
+
+      Object.entries(attendanceData).forEach(([date, val]) => {
+        const row = document.getElementById(`row-${date}`);
+        if (row) {
+          row.querySelector('[data-type="in"]').checked = val.in;
+          row.querySelector('[data-type="out"]').checked = val.out;
+          
+          const status = document.getElementById(`status-${date}`);
+          if (val.in && val.out) {
+            status.textContent = "حضور كامل";
+            status.className = "status-badge bg-success";
+            yCount++;
+            if (date.startsWith(now.toISOString().slice(0, 7))) mCount++;
+          } else if (val.in || val.out) {
+            status.textContent = "نصف دوام";
+            status.className = "status-badge bg-warning";
+          } else {
+            status.textContent = "غياب";
+            status.className = "status-badge bg-danger";
+          }
+        }
+      });
+
+      document.getElementById('monthly-count').textContent = mCount;
+      document.getElementById('yearly-count').textContent = yCount;
+      updateEstimatedCost();
+    });
+
+    // حساب التكلفة التقديرية
+    window.updateEstimatedCost = () => {
+      const price = document.getElementById('price-per-day').value;
+      const count = parseInt(document.getElementById('monthly-count').textContent);
+      document.getElementById('estimated-cost').textContent = (price * count).toLocaleString() + " د.ع";
+    };
+
+    // إدارة المدفوعات
+    document.getElementById('btn-add-pay').onclick = () => {
+      const amt = document.getElementById('pay-amount').value;
+      const month = document.getElementById('pay-month').value;
+      if (!amt) return alert("دخل المبلغ أولاً");
+
+      push(ref(db, 'payments'), {
+        amount: amt,
+        month: month,
+        date: new Date().toLocaleDateString('ar-EG'),
+        timestamp: Date.now()
+      });
+      document.getElementById('pay-amount').value = '';
+    };
+
+    onValue(ref(db, 'payments'), (snap) => {
+      const list = snap.val() || {};
+      const tbody = document.querySelector('#pay-history tbody');
+      tbody.innerHTML = '';
+      Object.values(list).reverse().forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.month}</td>
+            <td>${p.date}</td>
+            <td style="font-weight:bold; color:var(--success)">${parseInt(p.amount).toLocaleString()} د.ع</td>
+            <td><span class="status-badge bg-success">تم الدفع</span></td>
+          </tr>
+        `;
+      });
+    });
+
+    // الثيم والتحميل
+    document.getElementById('dark-btn').onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('dark', document.body.classList.contains('dark-mode'));
+    };
+
+    window.onload = () => {
+      if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark-mode');
+      initTable();
+    };
+  </script>
+</body>
+</html>

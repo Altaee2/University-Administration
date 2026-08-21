@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إدارة دوام الجامعة والخطوط - المتقدم</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Font Cairo & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="min-h-screen pb-12">
+    <!-- Toast Floating Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white py-8 px-4 shadow-xl relative overflow-hidden mb-8">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+            <div class="text-center md:text-right space-y-2">
+                <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold text-blue-200 border border-white/20 mb-1">
+                    <span>🎓 نظام الإدارة الأكاديمي الشامل</span>
+                    <span>•</span>
+                    <span>المرحلة الثانية</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">لوحة متابعة دوام الجامعة والخطوط</h1>
+                <p class="text-blue-100 text-sm flex items-center justify-center md:justify-start gap-2 flex-wrap">
+                    <span><i class="fa-regular fa-calendar-check text-blue-300"></i> جدول أيام الأسبوع:</span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded text-xs">الأحد</span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded text-xs">الإثنين</span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded text-xs">الثلاثاء</span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded text-xs">الأربعاء</span>
+                </p>
+            </div>
+
+            <!-- Top Header Actions -->
+            <div class="flex items-center gap-3 no-print flex-wrap justify-center">
+                <button id="theme-toggle-btn" class="bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition border border-white/20 flex items-center gap-2">
+                    <i class="fa-solid fa-moon text-amber-300"></i>
+                    <span id="theme-btn-text">الوضع الداكن</span>
+                </button>
+                <button id="today-btn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg transition flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-location-arrow"></i>
+                    <span>اليوم الحالي</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 space-y-8">
+
+        <!-- Dashboard Statistics Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <!-- Card 1: Attendance Progress % -->
+            <div class="bg-card-custom p-5 rounded-2xl shadow-sm space-y-3 relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-muted-custom uppercase tracking-wider">مؤشر نسبة الحضور</span>
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline justify-between">
+                        <span id="attendance-rate-percentage" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">0%</span>
+                        <span id="attendance-rate-ratio" class="text-xs font-semibold text-muted-custom">0 من 0 يوم</span>
+                    </div>
+                    <!-- Dynamic Progress Bar -->
+                    <div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden mt-2">
+                        <div id="attendance-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-700 w-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Current Month Workdays -->
+            <div class="bg-card-custom p-5 rounded-2xl shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-muted-custom uppercase tracking-wider">دوام الشهر الحالي</span>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                </div>
+                <div>
+                    <div id="monthly-attendance" class="text-3xl font-extrabold">0 <span class="text-sm font-medium text-muted-custom">أيام</span></div>
+                    <p class="text-xs text-muted-custom mt-1">إجمالي الحضور المكتمل لهذا الشهر</p>
+                </div>
+            </div>
+
+            <!-- Card 3: Full Year Workdays -->
+            <div class="bg-card-custom p-5 rounded-2xl shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-muted-custom uppercase tracking-wider">إجمالي دوام السنة</span>
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                </div>
+                <div>
+                    <div id="yearly-attendance" class="text-3xl font-extrabold">0 <span class="text-sm font-medium text-muted-custom">أيام</span></div>
+                    <p class="text-xs text-muted-custom mt-1">مجموع أيام الحضور المكتملة كلياً</p>
+                </div>
+            </div>
+
+            <!-- Card 4: Total Paid Money -->
+            <div class="bg-card-custom p-5 rounded-2xl shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-muted-custom uppercase tracking-wider">مجموع أجور الخطوط المدفوعة</span>
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+                <div>
+                    <div id="total-paid-amount" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0 د.ع</div>
+                    <p id="total-payments-count" class="text-xs text-muted-custom mt-1">سجلات المدفوعات المسجلة: 0</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Attendance Section -->
+        <section class="bg-card-custom rounded-2xl p-5 shadow-sm space-y-5">
+            <!-- Section Title & Toolbar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">سجل الحضور والغياب اليومي</h2>
+                        <p class="text-xs text-muted-custom">سجل متابعة الذهاب والاياب للجامعة مع التدوين الآلي</p>
+                    </div>
+                </div>
+
+                <!-- Filters & Actions -->
+                <div class="flex items-center gap-2 flex-wrap no-print">
+                    <!-- Search Input -->
+                    <div class="relative min-w-[180px]">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-xs text-slate-400"></i>
+                        <input type="text" id="table-search-input" placeholder="بحث بتاريخ أو يوم..." class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pr-8 pl-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Month Filter Dropdown -->
+                    <select id="month-filter-select" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">جميع الأشهر</option>
+                        <option value="09">شهر 9 - أيلول</option>
+                        <option value="10">شهر 10 - تشرين الأول</option>
+                        <option value="11">شهر 11 - تشرين الثاني</option>
+                        <option value="12">شهر 12 - كانون الأول</option>
+                        <option value="01">شهر 1 - كانون الثاني</option>
+                        <option value="02">شهر 2 - شباط</option>
+                        <option value="03">شهر 3 - آذار</option>
+                        <option value="04">شهر 4 - نيسان</option>
+                        <option value="05">شهر 5 - أيار</option>
+                        <option value="06">شهر 6 - حزيران</option>
+                    </select>
+
+                    <!-- Export CSV -->
+                    <button id="export-csv-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>تصدير Excel</span>
+                    </button>
+
+                    <!-- Print Report -->
+                    <button id="print-report-btn" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-print"></i>
+                        <span>طباعة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="table-container border border-slate-200 dark:border-slate-700">
+                <table id="attendance-table" class="custom-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fa-regular fa-calendar ml-1 opacity-70"></i> التاريخ</th>
+                            <th><i class="fa-regular fa-clock ml-1 opacity-70"></i> اليوم</th>
+                            <th class="text-center"><i class="fa-solid fa-graduation-cap ml-1 opacity-70"></i> الذهاب</th>
+                            <th class="text-center"><i class="fa-solid fa-house ml-1 opacity-70"></i> الرجوع</th>
+                            <th><i class="fa-solid fa-info-circle ml-1 opacity-70"></i> حالة اليوم</th>
+                            <th><i class="fa-regular fa-note-sticky ml-1 opacity-70"></i> الملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows dynamically rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payments Section -->
+        <section class="bg-card-custom rounded-2xl p-5 shadow-sm space-y-5">
+            <div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold">سجل تسديد أجور الخط والدفع الشهري</h2>
+                    <p class="text-xs text-muted-custom">تدوين الدفعات المالية الشهرية ومتابعة المبالغ المسددة</p>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 no-print">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+
+                    <div class="space-y-1.5">
+                        <label for="payment-date" class="text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar-check text-blue-500"></i> تاريخ التسديد:
+                        </label>
+                        <input type="date" id="payment-date" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="payment-month" class="text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar-days text-blue-500"></i> عن شهر:
+                        </label>
+                        <select id="payment-month" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="" disabled selected>اختر الشهر...</option>
+                            <option value="1 كانون الثاني - يناير">1 كانون الثاني - يناير</option>
+                            <option value="2 شباط - فبراير">2 شباط - فبراير</option>
+                            <option value="3 آذار - مارس">3 آذار - مارس</option>
+                            <option value="4 نيسان - أبريل">4 نيسان - أبريل</option>
+                            <option value="5 أيار - مايو">5 أيار - مايو</option>
+                            <option value="6 حزيران - يونيو">6 حزيران - يونيو</option>
+                            <option value="7 تموز - يوليو">7 تموز - يوليو</option>
+                            <option value="8 آب - أغسطس">8 آب - أغسطس</option>
+                            <option value="9 أيلول - سبتمبر">9 أيلول - سبتمبر</option>
+                            <option value="10 تشرين الأول - أكتوبر">10 تشرين الأول - أكتوبر</option>
+                            <option value="11 تشرين الثاني - نوفمبر">11 تشرين الثاني - نوفمبر</option>
+                            <option value="12 كانون الأول - ديسمبر">12 كانون الأول - ديسمبر</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="payment-amount" class="text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-money-bill-wave text-emerald-500"></i> المبلغ (د.ع):
+                        </label>
+                        <input type="number" id="payment-amount" placeholder="مثال: 50000" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <button id="add-payment-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-[42px] rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-md active:scale-95">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>تسجيل الدفعة</span>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Payments Table -->
+            <div class="table-container border border-slate-200 dark:border-slate-700">
+                <table id="payment-table" class="custom-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fa-regular fa-calendar ml-1 opacity-70"></i> الشهر</th>
+                            <th><i class="fa-regular fa-clock ml-1 opacity-70"></i> تاريخ الدفع</th>
+                            <th><i class="fa-solid fa-coins ml-1 opacity-70"></i> المبلغ</th>
+                            <th><i class="fa-solid fa-circle-check ml-1 opacity-70"></i> الحالة</th>
+                            <th class="no-print text-center"><i class="fa-solid fa-gear ml-1 opacity-70"></i> إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-xs text-muted-custom space-y-3 no-print">
+        <p>نظام إدارة الدوام الأكاديمي والخطوط الجامعية © 2026</p>
+        <div class="flex items-center justify-center gap-3 flex-wrap">
+            <a href="https://t.me/altaee_z" target="_blank" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-full transition flex items-center gap-1.5 font-semibold">
+                <i class="fa-brands fa-telegram text-blue-500"></i>
+                <span>تلجرام: @altaee_z</span>
+            </a>
+            <a href="http://www.ali-Altaee.free.nf" target="_blank" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-full transition flex items-center gap-1.5 font-semibold">
+                <i class="fa-solid fa-globe text-emerald-500"></i>
+                <span>الموقع الرسمي: ali-Altaee.free.nf</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- Custom Note Modal -->
+    <div id="note-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-card-custom rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700 transform transition-all scale-95 opacity-0 modal-content">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-regular fa-note-sticky text-blue-500"></i>
+                    <span>إضافة ملاحظة لليوم (<span id="note-modal-date"></span>)</span>
+                </h3>
+                <button id="close-note-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-2">
+                <label for="note-text-input" class="text-xs text-muted-custom font-semibold">سبب الغياب / تفاصيل الدوام / ملاحظة الخط:</label>
+                <textarea id="note-text-input" rows="3" placeholder="مثال: غياب بعذر طبي، أو عطلة رسمية..." class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="cancel-note-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-700 dark:text-slate-200 transition">إلغاء</button>
+                <button id="save-note-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow">حفظ الملاحظة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-card-custom rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700 text-center transform transition-all scale-95 opacity-0 modal-content">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 id="confirm-modal-title" class="font-extrabold text-base">تأكيد الإجراء</h3>
+                <p id="confirm-modal-desc" class="text-xs text-muted-custom">هل أنت تأكد من رغبتك في هذا الإجراء؟ لا يمكن التراجع بعد ذلك.</p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button id="confirm-cancel-btn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-700 dark:text-slate-200 transition">إلغاء</button>
+                <button id="confirm-ok-btn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition shadow">تأكيد الحذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Code -->
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,246 @@
+:root {
+    --primary-color: #2b5c8f;
+    --primary-dark: #1e3f63;
+    --accent-color: #3b82f6;
+    --bg-body: #f8fafc;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --success-bg: #dcfce7;
+    --success-text: #15803d;
+    --warning-bg: #fef3c7;
+    --warning-text: #b45309;
+    --danger-bg: #fee2e2;
+    --danger-text: #b91c1c;
+    --neutral-bg: #f1f5f9;
+    --neutral-text: #475569;
+}
+
+body.dark-mode {
+    --bg-body: #0f172a;
+    --bg-card: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --success-bg: #064e3b;
+    --success-text: #6ee7b7;
+    --warning-bg: #78350f;
+    --warning-text: #fde68a;
+    --danger-bg: #7f1d1d;
+    --danger-text: #fca5a5;
+    --neutral-bg: #334155;
+    --neutral-text: #cbd5e1;
+}
+
+body {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.bg-card-custom {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+}
+
+.text-main-custom {
+    color: var(--text-main);
+}
+
+.text-muted-custom {
+    color: var(--text-muted);
+}
+
+
+/* الجدول وتحسينات التجاوب */
+
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+}
+
+table.custom-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: right;
+    white-space: nowrap;
+}
+
+table.custom-table th {
+    background-color: var(--neutral-bg);
+    color: var(--primary-color);
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    border-bottom: 2px solid var(--border-color);
+}
+
+body.dark-mode table.custom-table th {
+    color: #60a5fa;
+}
+
+table.custom-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+table.custom-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+table.custom-table tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.05);
+}
+
+
+/* صف اليوم المحدد */
+
+tr.today-highlight {
+    background-color: rgba(59, 130, 246, 0.15) !important;
+    box-shadow: inset 4px 0 0 #3b82f6;
+    animation: pulseHighlight 2s infinite ease-in-out;
+}
+
+@keyframes pulseHighlight {
+    0%,
+    100% {
+        background-color: rgba(59, 130, 246, 0.15);
+    }
+    50% {
+        background-color: rgba(59, 130, 246, 0.28);
+    }
+}
+
+
+/* خانات الاختيار */
+
+input[type="checkbox"].attendance-check {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: #2563eb;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+input[type="checkbox"].attendance-check:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+
+/* الشارات Status Badges */
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.825rem;
+    font-weight: 700;
+}
+
+.badge-complete {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+}
+
+.badge-partial {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.badge-absent {
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+}
+
+.badge-holiday {
+    background-color: var(--neutral-bg);
+    color: var(--neutral-text);
+}
+
+
+/* Toast notifications container */
+
+#toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 360px;
+    width: 100%;
+    pointer-events: none;
+}
+
+.toast-item {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.15rem;
+    border-radius: 12px;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    animation: slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.3s ease;
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toast-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.toast-error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.toast-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.toast-info {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+
+/* طباعة */
+
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .bg-card-custom {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .table-container {
+        overflow: visible !important;
+    }
+    table.custom-table th,
+    table.custom-table td {
+        border: 1px solid #ccc !important;
+    }
+}

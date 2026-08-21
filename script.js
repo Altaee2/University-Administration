@@ -183,7 +183,7 @@
 
       const checkIn = row.querySelector('.check-in-input').checked;
       const checkOut = row.querySelector('.check-out-input').checked;
-      const existingNote = attendanceCache[dateKey] ? attendanceCache[dateKey].note : '';
+      const existingNote = attendanceCache?.[dateKey]?.note ?? '';
 
 
       const payload = { in: checkIn,
@@ -301,7 +301,7 @@
       activeNoteDateKey = dateKey;
       document.getElementById('note-modal-date').textContent = dateKey;
       const existingNote = attendanceCache[dateKey] ? attendanceCache[dateKey].note : '';
-      document.getElementById('note-text-input').value = currentNote;
+      document.getElementById('note-text-input').value = existingNote;
 
       const modal = document.getElementById('note-modal');
       const content = modal.querySelector('.modal-content');
